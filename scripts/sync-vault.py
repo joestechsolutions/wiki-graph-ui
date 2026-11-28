@@ -223,8 +223,12 @@ def main():
     backlink_counts = {n["id"]: 0 for n in nodes}
     
     def resolve_link(target):
-        """Obsidian link text → slug. Accepts [[Folder/Note.md#heading|alias]] forms:
-        drop the heading, the folder path and the .md extension; match the bare note name."""
+        """Obsidian link text → slug. A target that already is a slug stays as written, so
+        slugs that contain '/', '#' or end in '.md' keep resolving. Otherwise accept
+        [[Folder/Note.md#heading|alias]] forms: drop the heading, the folder path and the
+        .md extension; match the bare note name."""
+        if target in slug_to_id:
+            return target
         base = os.path.basename(target.split("#", 1)[0].strip())
         return os.path.splitext(base)[0] if base.lower().endswith(".md") else base
 
