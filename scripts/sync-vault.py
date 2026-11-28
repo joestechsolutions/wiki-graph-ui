@@ -256,8 +256,9 @@ def main():
                 for t in targets:
                     if isinstance(t, str):
                         add_edge(src, t, rel_key)
-        # Wikilinks → related_to
-        for link in node["wikilinks"]:
+        # Wikilinks → related_to, once per target: [[x]], [[x#h]] and [[dir/x.md]] are one link,
+        # as list(set(...)) in extract_wikilinks already makes identical link text one link.
+        for link in dict.fromkeys(resolve_link(w) for w in node["wikilinks"]):
             add_edge(src, link, "related_to")
     
     # Update backlink counts
